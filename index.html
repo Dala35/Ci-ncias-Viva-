@@ -1,1 +1,490 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ciência Viva Angola - Saberes Ancestrais</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #020408;
+            color: #f1f5f9;
+            overflow-x: hidden;
+        }
 
+        @keyframes flow {
+            from { left: -100%; }
+            to { left: 100%; }
+        }
+        @keyframes bubble {
+            0% { transform: translateY(0) scale(1); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(-150px) scale(0); opacity: 0; }
+        }
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .animate-flow { animation: flow linear infinite; }
+        .animate-bubble { animation: bubble linear infinite; }
+        .animate-spin-slow { animation: spin-slow 20s linear infinite; }
+        
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(245,158,11,0.2); border-radius: 10px; }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(255, 255, 255, 0.1);
+            height: 6px;
+            border-radius: 5px;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #f59e0b;
+            cursor: pointer;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(245,158,11,0.5);
+        }
+
+        .hidden-tab { display: none !important; }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 flex flex-col gap-6">
+
+    <!-- HEADER -->
+    <header class="flex flex-col md:flex-row justify-between items-center bg-white/5 backdrop-blur-3xl border border-white/10 p-6 rounded-[2.5rem] shadow-2xl relative overflow-hidden group">
+        <div class="absolute inset-0 bg-gradient-to-r from-amber-500/10 via-transparent to-blue-500/10 opacity-50"></div>
+        
+        <div class="flex items-center gap-6 relative z-10">
+            <div class="w-16 h-16 bg-amber-500 rounded-3xl flex items-center justify-center shadow-[0_0_30px_rgba(245,158,11,0.3)] text-slate-900 animate-pulse">
+                <i data-lucide="atom" class="w-8 h-8"></i>
+            </div>
+            <div>
+                <h1 class="text-2xl font-black uppercase tracking-tighter text-white">Ciência Viva <span class="text-amber-500">Angola</span></h1>
+                <div class="flex gap-3 mt-1">
+                    <span class="text-[10px] px-2 py-0.5 bg-white/10 rounded-full text-amber-200 uppercase tracking-widest">Módulo 01</span>
+                    <span class="text-[10px] px-2 py-0.5 bg-amber-500/20 rounded-full text-amber-500 uppercase tracking-widest">Saberes Ancestrais</span>
+                </div>
+            </div>
+        </div>
+
+        <button onclick="toggleTeacherMode(true)" class="flex items-center gap-3 bg-white/5 hover:bg-amber-500 hover:text-black transition-all duration-500 px-6 py-3 rounded-2xl border border-white/10 font-bold text-xs uppercase tracking-widest mt-4 md:mt-0 relative z-10">
+            <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+            Explicação Científica
+        </button>
+    </header>
+
+    <!-- NAVIGATION -->
+    <nav class="flex gap-2 overflow-x-auto pb-2 no-scrollbar shrink-0">
+        <button onclick="switchTab('acustica')" id="btn-acustica" class="tab-btn bg-amber-500 border-amber-500 text-black flex items-center gap-3 px-8 py-4 rounded-full border transition-all duration-500 text-xs font-black uppercase tracking-widest whitespace-nowrap scale-105 shadow-2xl">
+            <i data-lucide="waves" class="w-4 h-4"></i> Física do Batuque
+        </button>
+        <button onclick="switchTab('mecanica')" id="btn-mecanica" class="tab-btn bg-white/5 border-white/10 text-gray-400 flex items-center gap-3 px-8 py-4 rounded-full border transition-all duration-500 text-xs font-black uppercase tracking-widest whitespace-nowrap hover:bg-white/10">
+            <i data-lucide="wind" class="w-4 h-4"></i> Aerodinâmica de Canoas
+        </button>
+        <button onclick="switchTab('quimica')" id="btn-quimica" class="tab-btn bg-white/5 border-white/10 text-gray-400 flex items-center gap-3 px-8 py-4 rounded-full border transition-all duration-500 text-xs font-black uppercase tracking-widest whitespace-nowrap hover:bg-white/10">
+            <i data-lucide="beaker" class="w-4 h-4"></i> Bioquímica de Fermentação
+        </button>
+    </nav>
+
+    <main class="flex-1 flex flex-col lg:flex-row gap-6 overflow-hidden">
+        
+        <!-- SIDEBAR CONTROLS -->
+        <aside class="w-full lg:w-96 bg-white/5 border border-white/10 p-8 rounded-[3rem] backdrop-blur-xl flex flex-col gap-8 overflow-y-auto custom-scrollbar shadow-inner">
+            <div class="space-y-8">
+                <h3 class="text-[10px] font-black text-amber-500 uppercase tracking-[0.3em] flex items-center gap-2">
+                    <i data-lucide="zap" class="w-3.5 h-3.5"></i> Laboratório de Campo
+                </h3>
+
+                <!-- ACUSTICA CONTROLS -->
+                <div id="controls-acustica" class="tab-content space-y-8">
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-end">
+                            <label class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Tensão da Pele (N)</label>
+                            <span id="val-tension" class="text-xl font-black text-white font-mono">80</span>
+                        </div>
+                        <input type="range" min="20" max="300" value="80" oninput="updateParam('tension', this.value)" class="w-full">
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-end">
+                            <label class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Diâmetro (cm)</label>
+                            <span id="val-diameter" class="text-xl font-black text-white font-mono">40</span>
+                        </div>
+                        <input type="range" min="15" max="80" value="40" oninput="updateParam('diameter', this.value)" class="w-full">
+                    </div>
+                    <div class="p-4 bg-amber-500/5 rounded-2xl border border-amber-500/20">
+                        <p class="text-[10px] text-amber-500/60 uppercase font-bold mb-2">Equação de Frequência</p>
+                        <code class="text-xs text-amber-200">f₁₁ = (2.404 / 2πR) × √(T / σ)</code>
+                    </div>
+                </div>
+
+                <!-- MECANICA CONTROLS -->
+                <div id="controls-mecanica" class="tab-content hidden-tab space-y-8">
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-end">
+                            <label class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Curvatura do Casco</label>
+                            <span id="val-viscosity" class="text-xl font-black text-white font-mono">1.2</span>
+                        </div>
+                        <input type="range" min="0.1" max="3" step="0.1" value="1.2" oninput="updateParam('viscosity', this.value)" class="w-full">
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-end">
+                            <label class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Velocidade (m/s)</label>
+                            <span id="val-speed" class="text-xl font-black text-white font-mono">25</span>
+                        </div>
+                        <input type="range" min="0" max="40" value="25" oninput="updateParam('temp', this.value)" class="w-full">
+                    </div>
+                </div>
+
+                <!-- QUIMICA CONTROLS -->
+                <div id="controls-quimica" class="tab-content hidden-tab space-y-8">
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-end">
+                            <label class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">pH da Solução</label>
+                            <span id="val-ph" class="text-xl font-black text-white font-mono">5.5</span>
+                        </div>
+                        <input type="range" min="1" max="14" step="0.1" value="5.5" oninput="updateParam('ph', this.value)" class="w-full">
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-end">
+                            <label class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Temperatura (°C)</label>
+                            <span id="val-temp" class="text-xl font-black text-white font-mono">25</span>
+                        </div>
+                        <input type="range" min="15" max="45" value="25" oninput="updateParam('temp', this.value)" class="w-full">
+                    </div>
+                </div>
+            </div>
+
+            <button id="action-btn" onclick="triggerAction()" class="mt-auto w-full py-6 bg-gradient-to-r from-amber-500 to-orange-500 text-black font-black rounded-3xl shadow-2xl hover:scale-[1.02] active:scale-95 transition-all uppercase tracking-widest text-sm flex items-center justify-center gap-3">
+                <span>Ativar Ressonância</span>
+                <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+            </button>
+        </aside>
+
+        <!-- VISUALIZER AREA -->
+        <section class="flex-1 bg-white/5 border border-white/10 rounded-[3.5rem] p-10 relative flex items-center justify-center overflow-hidden group shadow-2xl">
+            <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-10"></div>
+            
+            <!-- ACOUSTIC VIEW -->
+            <div id="view-acustica" class="view-content relative z-10 w-full h-full flex flex-col items-center justify-center gap-12">
+                <div class="relative">
+                    <div id="drum-container" class="w-64 h-64 md:w-80 md:h-80 rounded-full bg-[#0a0a15] border-[16px] border-[#1a1a2e] relative shadow-[0_0_100px_rgba(245,158,11,0.1)] overflow-hidden transition-transform duration-500" style="padding: 20px;">
+                        <div class="absolute inset-0 opacity-40 bg-[url('https://www.transparenttextures.com/patterns/leather.png')]"></div>
+                        <div class="w-full h-full rounded-full border border-white/10 flex items-center justify-center relative">
+                            <div class="absolute inset-0 bg-gradient-to-tr from-amber-500/5 to-transparent"></div>
+                            <svg class="w-4/5 h-4/5 text-amber-500/20 animate-spin-slow" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="0.5" stroke-dasharray="5 5" />
+                                <path d="M50 5 L95 50 L50 95 L5 50 Z" fill="none" stroke="currentColor" stroke-width="0.5" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                <div id="eq-bars" class="w-full max-w-2xl h-32 flex items-end justify-center gap-1.5 px-4">
+                    <!-- Bars injected by JS -->
+                </div>
+            </div>
+
+            <!-- AERO VIEW -->
+            <div id="view-mecanica" class="view-content hidden-tab relative z-10 w-full h-full flex flex-col items-center justify-center p-8">
+                <div class="w-full max-w-3xl aspect-[21/9] bg-blue-900/10 rounded-[3rem] border border-blue-500/20 relative overflow-hidden">
+                    <div id="flow-lines"></div>
+                    <svg class="absolute inset-0 w-full h-full" viewBox="0 0 400 200">
+                        <path id="hull-path" d="M 100 100 Q 200 124 300 100 Q 200 94 100 100" fill="rgba(245, 158, 11, 0.1)" stroke="#f59e0b" stroke-width="3" />
+                    </svg>
+                    <div class="absolute top-6 left-6">
+                        <div class="flex items-center gap-2 bg-black/40 px-3 py-1.5 rounded-full border border-white/5">
+                            <i data-lucide="activity" class="w-3 h-3 text-blue-400"></i>
+                            <span id="val-reynolds" class="text-[10px] font-mono uppercase text-blue-200">Re = 62500</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHEM VIEW -->
+            <div id="view-quimica" class="view-content hidden-tab relative z-10 w-full h-full flex items-center justify-center gap-12">
+                <div class="w-64 h-80 bg-white/5 rounded-[4rem] border-4 border-white/10 relative overflow-hidden">
+                    <div id="liquid" class="absolute bottom-0 w-full transition-all duration-1000 ease-in-out opacity-40 blur-sm" style="height: 50%; background-color: #a78bfa;"></div>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                        <i data-lucide="beaker" class="w-20 h-20 text-white opacity-20"></i>
+                        <div id="bubbles-container" class="absolute inset-0"></div>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-4">
+                    <div class="bg-white/5 border border-white/10 p-4 rounded-3xl min-w-[180px]">
+                        <div class="flex items-center gap-2 mb-1">
+                            <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-500"></i>
+                            <span class="text-[9px] uppercase font-bold text-gray-500 tracking-widest">Energia de Ativação</span>
+                        </div>
+                        <span id="stat-energy" class="text-xl font-black font-mono text-white">20.0 kJ</span>
+                    </div>
+                    <div class="bg-white/5 border border-white/10 p-4 rounded-3xl min-w-[180px]">
+                        <div class="flex items-center gap-2 mb-1">
+                            <i data-lucide="droplet" class="w-3.5 h-3.5 text-amber-500"></i>
+                            <span class="text-[9px] uppercase font-bold text-gray-500 tracking-widest">Densidade Enzimática</span>
+                        </div>
+                        <span id="stat-density" class="text-xl font-black font-mono text-white">12.5 ρ</span>
+                    </div>
+                    <div class="bg-white/5 border border-white/10 p-4 rounded-3xl min-w-[180px]">
+                        <div class="flex items-center gap-2 mb-1">
+                            <i data-lucide="activity" class="w-3.5 h-3.5 text-amber-500"></i>
+                            <span class="text-[9px] uppercase font-bold text-gray-500 tracking-widest">Status Reacional</span>
+                        </div>
+                        <span id="stat-status" class="text-xl font-black font-mono text-emerald-400">Estável</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BG Decoration -->
+            <div class="absolute -bottom-24 -right-24 w-96 h-96 bg-amber-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+            <div class="absolute -top-24 -left-24 w-96 h-96 bg-blue-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+        </section>
+    </main>
+
+    <!-- TEACHER MODAL -->
+    <div id="teacher-modal" class="hidden fixed inset-0 bg-black/95 backdrop-blur-2xl z-50 flex items-center justify-center p-6">
+        <div class="max-w-4xl w-full bg-white/5 border border-white/10 rounded-[4rem] p-12 relative overflow-hidden shadow-2xl max-h-[90vh] overflow-y-auto custom-scrollbar">
+            <button onclick="toggleTeacherMode(false)" class="absolute top-10 right-10 text-gray-400 hover:text-white">
+                <i data-lucide="x" class="w-8 h-8"></i>
+            </button>
+
+            <div class="flex items-center gap-6 mb-12">
+                <div class="w-20 h-20 bg-amber-500 rounded-[2.5rem] flex items-center justify-center shadow-2xl shadow-amber-500/30">
+                    <i data-lucide="graduation-cap" class="w-10 h-10 text-black"></i>
+                </div>
+                <div>
+                    <h2 class="text-4xl font-black text-white uppercase tracking-tighter">Ontologia da Matéria</h2>
+                    <p class="text-amber-500 uppercase tracking-widest text-xs mt-1">Ciência Ancestral & Mecânica de Fluidos</p>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-12">
+                <div class="space-y-8">
+                    <section>
+                        <h4 class="text-amber-500 font-black uppercase text-xs tracking-widest mb-4">Física de Membranas</h4>
+                        <p class="text-gray-300 text-sm leading-relaxed">
+                            O Ngoma não é apenas um instrumento, é um oscilador harmônico complexo. A ciência africana entende que o calor altera a <strong>densidade linear de massa (σ)</strong> da pele. Ao aquecer a membrana, o artesão reduz a umidade, aumentando a tensão molecular e permitindo que as ondas estacionárias vibrem em frequências superiores.
+                        </p>
+                    </section>
+                    <section>
+                        <h4 class="text-blue-400 font-black uppercase text-xs tracking-widest mb-4">Hidrodinâmica de Cascos</h4>
+                        <p class="text-gray-300 text-sm leading-relaxed">
+                            A geometria das canoas angolanas segue o princípio do <strong>Escoamento Laminar</strong>. A curvatura do casco é esculpida para reduzir a turbulência e o arrasto de fricção, transformando impacto em propulsão.
+                        </p>
+                    </section>
+                </div>
+                <div class="space-y-8">
+                    <section>
+                        <h4 class="text-purple-400 font-black uppercase text-xs tracking-widest mb-4">Bioquímica de Fermentação</h4>
+                        <p class="text-gray-300 text-sm leading-relaxed">
+                            A produção de bebidas tradicionais utiliza o conceito de <strong>Catálise Orgânica</strong>. Através da monitorização do pH e da temperatura, os mestres controlam a velocidade das reações enzimáticas.
+                        </p>
+                    </section>
+                    <div class="bg-white/5 p-6 rounded-3xl border border-white/10">
+                        <p class="text-xs text-amber-200/80 leading-relaxed italic">
+                            "A tecnologia não é um evento linear. Ela começa na observação profunda dos padrões da natureza — os mesmos padrões que regem as galáxias e a pulsação de um tambor no Moxico."
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let activeTab = 'acustica';
+        const state = {
+            tension: 80,
+            diameter: 40,
+            temp: 25,
+            ph: 5.5,
+            viscosity: 1.2
+        };
+
+        // Audio Setup
+        let audioCtx = null;
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playBatuque() {
+            initAudio();
+            const ctx = audioCtx;
+            const t = ctx.currentTime;
+            const freq = (1 / (state.diameter / 100)) * Math.sqrt(state.tension / 0.05);
+            const ratios = [1, 1.59, 2.14, 2.30, 2.65, 3.15];
+            
+            ratios.forEach((ratio, i) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = i === 0 ? 'sine' : 'triangle';
+                osc.frequency.setValueAtTime(freq * ratio, t);
+                osc.frequency.exponentialRampToValueAtTime(freq * ratio * 0.8, t + 0.5);
+                gain.gain.setValueAtTime(0.5 / (i + 1), t);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + 0.4 + (Math.random() * 0.2));
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(t);
+                osc.stop(t + 0.8);
+            });
+
+            // Noise strike
+            const noise = ctx.createBufferSource();
+            const buffer = ctx.createBuffer(1, ctx.sampleRate * 0.05, ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for(let i=0; i<data.length; i++) data[i] = Math.random() * 2 - 1;
+            noise.buffer = buffer;
+            const ng = ctx.createGain();
+            ng.gain.setValueAtTime(0.3, t);
+            ng.gain.linearRampToValueAtTime(0, t + 0.05);
+            noise.connect(ng);
+            ng.connect(ctx.destination);
+            noise.start(t);
+
+            animateBars();
+        }
+
+        // UI Logic
+        function switchTab(tabId) {
+            activeTab = tabId;
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-amber-500', 'text-black', 'scale-105', 'shadow-2xl');
+                btn.classList.add('bg-white/5', 'text-gray-400');
+            });
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            activeBtn.classList.remove('bg-white/5', 'text-gray-400');
+            activeBtn.classList.add('bg-amber-500', 'text-black', 'scale-105', 'shadow-2xl');
+
+            document.querySelectorAll('.tab-content, .view-content').forEach(el => el.classList.add('hidden-tab'));
+            document.getElementById(`controls-${tabId}`).classList.remove('hidden-tab');
+            document.getElementById(`view-${tabId}`).classList.remove('hidden-tab');
+
+            const actionText = tabId === 'acustica' ? 'Ativar Ressonância' : 'Iniciar Simulação';
+            document.querySelector('#action-btn span').innerText = actionText;
+
+            if(tabId === 'mecanica') updateAero();
+            if(tabId === 'quimica') updateChem();
+        }
+
+        function updateParam(key, val) {
+            state[key] = parseFloat(val);
+            const displayId = {
+                tension: 'val-tension',
+                diameter: 'val-diameter',
+                viscosity: 'val-viscosity',
+                temp: 'val-temp',
+                ph: 'val-ph'
+            }[key] || (key === 'temp' && activeTab === 'mecanica' ? 'val-speed' : null);
+            
+            if(displayId) document.getElementById(displayId).innerText = val;
+            
+            if(activeTab === 'acustica') {
+                const drum = document.getElementById('drum-container');
+                const padding = (80 - state.diameter) / 2;
+                drum.style.padding = `${padding}px`;
+            } else if (activeTab === 'mecanica') {
+                updateAero();
+            } else if (activeTab === 'quimica') {
+                updateChem();
+            }
+        }
+
+        function triggerAction() {
+            if(activeTab === 'acustica') playBatuque();
+            // Outras ações poderiam ser disparadas aqui
+        }
+
+        function toggleTeacherMode(show) {
+            document.getElementById('teacher-modal').classList.toggle('hidden', !show);
+        }
+
+        // Visualizers
+        function animateBars() {
+            const container = document.getElementById('eq-bars');
+            container.innerHTML = '';
+            for(let i=0; i<40; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'flex-1 bg-amber-500/20 rounded-full transition-all duration-300';
+                bar.style.height = `${Math.random() * 80 + 10}%`;
+                bar.style.opacity = 0.3 + (Math.sin(i * 0.5) * 0.2);
+                container.appendChild(bar);
+                setTimeout(() => { bar.style.height = '10%'; }, 500);
+            }
+        }
+
+        function updateAero() {
+            const hull = document.getElementById('hull-path');
+            const curvature = state.viscosity;
+            const d = `M 100 100 Q 200 ${100 + curvature * 20} 300 100 Q 200 ${100 - curvature * 5} 100 100`;
+            hull.setAttribute('d', d);
+            
+            const re = Math.round(state.temp * 2500);
+            document.getElementById('val-reynolds').innerText = `Re = ${re}`;
+
+            const flowContainer = document.getElementById('flow-lines');
+            flowContainer.innerHTML = '';
+            for(let i=0; i<15; i++) {
+                const line = document.createElement('div');
+                line.className = 'absolute h-[1px] bg-blue-400/20 animate-flow';
+                line.style.top = `${10 + i * 6}%`;
+                line.style.width = '100%';
+                line.style.left = '-100%';
+                line.style.animationDuration = `${3 / (state.temp/10 + 1)}s`;
+                line.style.animationDelay = `${i * 0.2}s`;
+                flowContainer.appendChild(line);
+            }
+        }
+
+        function updateChem() {
+            const color = state.ph < 6 ? '#f87171' : state.ph > 8 ? '#60a5fa' : '#a78bfa';
+            const liquid = document.getElementById('liquid');
+            liquid.style.height = `${state.temp * 2}%`;
+            liquid.style.backgroundColor = color;
+
+            document.getElementById('stat-energy').innerText = `${(state.temp * 0.8).toFixed(1)} kJ`;
+            document.getElementById('stat-density').innerText = `${(14 - Math.abs(state.ph - 7)).toFixed(2)} ρ`;
+            
+            const statusEl = document.getElementById('stat-status');
+            if(state.ph < 5) {
+                statusEl.innerText = "Acidose";
+                statusEl.className = "text-xl font-black font-mono text-red-400";
+            } else {
+                statusEl.innerText = "Estável";
+                statusEl.className = "text-xl font-black font-mono text-emerald-400";
+            }
+
+            const bubbles = document.getElementById('bubbles-container');
+            bubbles.innerHTML = '';
+            for(let i=0; i<20; i++) {
+                const b = document.createElement('div');
+                b.className = 'absolute w-2 h-2 rounded-full animate-bubble';
+                b.style.backgroundColor = color;
+                b.style.left = `${Math.random() * 100}%`;
+                b.style.bottom = '0%';
+                b.style.animationDelay = `${Math.random() * 2}s`;
+                b.style.animationDuration = `${3 - (state.temp/20)}s`;
+                bubbles.appendChild(b);
+            }
+        }
+
+        // Init
+        window.onload = () => {
+            lucide.createIcons();
+            animateBars(); // Placeholder bars
+            updateParam('tension', 80);
+        };
+    </script>
+</body>
+</html>
